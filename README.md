@@ -171,3 +171,7 @@ Settings apply to the next render. A folder that was already rendered needs `/kb
 - `PRD.md` - requirements and decisions
 - `requirements.txt` - Python packages of the skill's environment
 - `sync.sh` - `./sync.sh` copies the live skills from `~/.claude/skills/` into this repo; `./sync.sh install` does the reverse and builds the environment
+
+## License
+
+MIT, see `LICENSE`.
