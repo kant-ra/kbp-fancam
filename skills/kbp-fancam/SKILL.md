@@ -30,6 +30,8 @@ Hashtags for the description: for Mewyu use `#MewyuNikkoNikko #Mewyu #NikkoNikko
 
 Each title in a file becomes its own piece of video. Anything between two pieces in the same file (talking, quiet) is cut out. So an intro Kant wants kept is listed as its own entry, for example `Overture` then the song. A quiet passage inside one song needs nothing: one title, one piece.
 
+Kant shoots one song per file (decided 2026-12-14). When a file holds more than one song he says so. For every song after the first in a file, get its rough start time in that file (for example "Because It's You starts at 0:13"). If he lists two or more songs for a file without times, ask for them before detecting. Never guess a boundary inside a file.
+
 ### 3. Detect the cuts
 If `<folder>/_fancam/cuts.json` already exists and its song count per file matches the answers, reuse it (it may hold hand corrections) and say so. Otherwise:
 
@@ -39,7 +41,14 @@ $PY $S/fancam.py detect "<folder>" --songs-per-file 2,1,1,1
 
 Takes about 6 s per clip. It writes `cuts.json`, `plots/<file>.png` and 10-second `preview/<file>_start.mp4` / `_end.mp4` clips with a red border flash at the cut.
 
-Show the table (file, music start, music end, confidence) and carry straight on: Kant chose fully automatic. Name any `low` confidence file and its preview clips so he can check those after. The detector reads bass energy; it has never been checked on anything but the 2026-12-05 test clips, start marks are weaker than end marks, and it cannot tell a quiet passage from a gap between songs - that comes only from the song counts in step 2.
+Show the table (file, music start, music end, confidence). Name any `low` confidence file and its preview clips so he can check those after. The detector reads bass energy; it has never been checked on anything but the 2026-12-05 test clips, start marks are weaker than end marks, and it cannot tell a quiet passage from a gap between songs.
+
+**One song per file:** carry straight on, fully automatic.
+
+**A file with two or more songs:** the detector's split inside that file is not trusted. On 2026-12-13 (Mewyu, Perhaps Someday I'll) it cut Because It's You at a soft 11 s passage (16-17 dB down) and missed the real 3.5 s gap at 0:13, because the soft passages inside the song were longer and deeper than the real gap. So:
+1. Set each split in `cuts.json` from Kant's start time T: the next song's `start` = T, the previous song's `end` = T - head_pad_seconds - tail_pad_seconds, so the two pieces meet with nothing repeated or lost.
+2. Never cut a quiet stretch inside a song. Only the boundaries Kant names split a file. `internal_gaps` stay as part of the music.
+3. Run `render --dry-run`, show each song's start time in the output video, and wait for Kant's OK before the real render.
 
 To correct a cut: edit the `songs` start/end (seconds from the start of that file) in `cuts.json`, then render again. Detection is not repeated. If detect is run again anyway, the old file is kept as `cuts.backup-<date>-<time>.json`.
 
