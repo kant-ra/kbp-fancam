@@ -2,3 +2,5 @@
 __pycache__/
 .venv/
 settings.json
+client_secret*.json
+token.json

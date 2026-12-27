@@ -100,7 +100,20 @@ $PY $S/thumbnail.py build "<folder>" --pick 3 --title "<who>" --subtitle "<event
 Writes `thumbnail.jpg` (1920x1080, under 2 MB). Open it. Adjustments: `--shift-y px` (positive moves the picture down), `--zoom 1.2` (tighter; also allows `--shift-x`), `--grade off`, `--image path` to use any still instead of a candidate. Long titles shrink to fit the frame.
 
 ### 6. Report
-When the render finishes: check with `ffprobe` that the duration matches `render.json`, then give Kant the paths of the video, `thumbnail.jpg` and `timestamps.txt`, and paste the timestamps. Do not upload anything.
+When the render finishes: check with `ffprobe` that the duration matches `render.json`, then give Kant the paths of the video, `thumbnail.jpg` and `timestamps.txt`, and paste the timestamps. Do not upload unless Kant asks for it in that conversation.
+
+### 7. Upload - only when Kant asks
+Added 2026-12-27. Uploads go through the YouTube Data API to one channel only: the one in `~/.config/kbp-fancam/channel.json` (Kant's fancam channel). A sign-in to any other channel is discarded by the script. Never use another project's YouTube credentials.
+
+```
+$PY $S/youtube.py whoami                          # which channel the saved sign-in uploads to
+$PY $S/youtube.py upload "<folder>" --dry-run     # show title, description, privacy
+$PY $S/youtube.py upload "<folder>"               # run in the background; private by default
+```
+
+It uploads the newest render with the timestamps file as the description (first line = title), sets `thumbnail.jpg`, category Music, not made for kids, and writes `_fancam/upload.json`. `--privacy unlisted|public` only when Kant says so. It refuses to upload the same render twice without `--again`. Give Kant the Studio link from the output.
+
+Sign-in: `~/.config/kbp-fancam/` holds `client_secret.json`, `token.json` and `channel.json` (never in the repo). The Google app is in Testing mode, so the sign-in expires every 7 days. When upload says the sign-in expired, run `$PY $S/youtube.py auth` in the background and ask Kant to approve in the browser; the `note` in `channel.json` says which entry to pick in Google's account list. Publishing the app (no weekly expiry) needs a home page and privacy policy URL, not set up.
 
 ## Notes
 - Trim padding, transition length, format and bitrate come from settings (`/kbp-fancam-setting`), applied at render time, so changing them needs a re-render but not a re-detect.

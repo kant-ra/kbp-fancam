@@ -125,7 +125,26 @@ In `<folder>/_fancam/`:
 #MewyuNikkoNikko #Mewyu #NikkoNikko
 ```
 
-Nothing is overwritten. Rendering the same folder again writes `... (2).mp4`, `timestamps (2).txt` and `render (2).json`. Nothing is uploaded; that step is yours.
+Nothing is overwritten. Rendering the same folder again writes `... (2).mp4`, `timestamps (2).txt` and `render (2).json`. Nothing is uploaded unless you ask for it.
+
+### 7. Upload to YouTube (optional)
+
+Ask Claude to upload the video and it goes to your channel as private, with the timestamps as the description and `thumbnail.jpg` as the thumbnail. You set it public yourself in YouTube Studio.
+
+One-time setup, on the Google account that owns the channel:
+
+1. In Google Cloud, create a project and enable **YouTube Data API v3**.
+2. Under Google Auth Platform, fill in the app name and emails, choose **External**, and add your own account as a test user.
+3. Create an OAuth client of type **Desktop app**, download its JSON, and save it as `~/.config/kbp-fancam/client_secret.json`.
+4. Run the sign-in and approve it in the browser. If the account has several channels, pick the one to upload to:
+
+```
+~/.claude/skills/kbp-fancam/.venv/bin/python ~/.claude/skills/kbp-fancam/scripts/youtube.py auth
+```
+
+The first sign-in locks uploads to that channel. A later sign-in to a different channel is thrown away and nothing is uploaded. While the Google app is in Testing mode the sign-in expires every 7 days, so you approve again in any week you upload.
+
+The client file, the sign-in token and the channel lock live in `~/.config/kbp-fancam/`, outside this repo. Never commit them.
 
 ## Settings
 
