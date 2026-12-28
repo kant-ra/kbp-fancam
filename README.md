@@ -129,7 +129,7 @@ Nothing is overwritten. Rendering the same folder again writes `... (2).mp4`, `t
 
 ### 7. Upload to YouTube (optional)
 
-Ask Claude to upload the video and it goes to your channel as private, with the timestamps as the description and `thumbnail.jpg` as the thumbnail. You set it public yourself in YouTube Studio.
+Ask Claude to upload the video, or turn on the `youtube_auto_upload` setting to have every finished video uploaded. It goes to your channel as private (or whatever `youtube_privacy` says), with the timestamps as the description and `thumbnail.jpg` as the thumbnail. You set it public yourself in YouTube Studio.
 
 One-time setup, on the Google account that owns the channel:
 
@@ -154,6 +154,8 @@ The client file, the sign-in token and the channel lock live in `~/.config/kbp-f
 /kbp-fancam-setting tail 5 seconds
 /kbp-fancam-setting transition 0.5
 /kbp-fancam-setting stabilizer 0
+/kbp-fancam-setting auto upload on
+/kbp-fancam-setting upload as unlisted
 ```
 
 | Setting | Default | Meaning |
@@ -171,6 +173,8 @@ The client file, the sign-in token and the channel lock live in `~/.config/kbp-f
 | stabilize_percent | 15 | 0 to 100; 0 is off and fastest |
 | fade_in_at_start | true | fade in at the very start |
 | fade_out_at_end | true | fade out at the very end |
+| youtube_auto_upload | false | true uploads the finished video to YouTube without being asked (needs the setup in step 7) |
+| youtube_privacy | private | private, unlisted or public: how an upload is published |
 
 Settings apply to the next render. A folder that was already rendered needs `/kbp-fancam` run again; its cuts are reused.
 

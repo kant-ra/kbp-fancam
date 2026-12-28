@@ -515,6 +515,8 @@ DEFAULTS = {
     "head_pad_seconds": 1.0, "tail_pad_seconds": 3.0, "transition_seconds": 1.0,
     "fade_in_at_start": True, "fade_out_at_end": True,
     "stabilize_percent": 15,
+    # read by the skill and by youtube.py, not by the render itself
+    "youtube_auto_upload": False, "youtube_privacy": "private",
 }
 
 
@@ -564,6 +566,7 @@ VALIDATORS = {
     "transition_seconds": lambda v: _num(v, 0, 30),
     "fade_in_at_start": _bool, "fade_out_at_end": _bool,
     "stabilize_percent": lambda v: (lambda x: int(x) if x == int(x) else x)(_num(v, 0, 100)),
+    "youtube_auto_upload": _bool, "youtube_privacy": _choice("private", "unlisted", "public"),
 }
 
 
@@ -602,6 +605,13 @@ def cmd_settings(args):
             mark = "" if cur[k] == DEFAULTS[k] else f"   (default {fmt_val(DEFAULTS[k])})"
             print(f"{k} = {fmt_val(cur[k])}{mark}")
         print(f"[{SETTINGS_PATH}{'' if os.path.exists(SETTINGS_PATH) else ' - not created yet, using defaults'}]")
+        # not a setting: the channel uploads are locked to (set by youtube.py auth)
+        ch = os.path.expanduser("~/.config/kbp-fancam/channel.json")
+        try:
+            c = json.load(open(ch, encoding="utf-8"))
+            print(f"youtube channel = {c.get('title', '?')} ({c['channel_id']})   [locked in {ch}]")
+        except (OSError, ValueError, KeyError):
+            print("youtube channel = none yet (run youtube.py auth)")
     elif act == "reset":
         if os.path.exists(SETTINGS_PATH):
             os.remove(SETTINGS_PATH)

@@ -100,9 +100,9 @@ $PY $S/thumbnail.py build "<folder>" --pick 3 --title "<who>" --subtitle "<event
 Writes `thumbnail.jpg` (1920x1080, under 2 MB). Open it. Adjustments: `--shift-y px` (positive moves the picture down), `--zoom 1.2` (tighter; also allows `--shift-x`), `--grade off`, `--image path` to use any still instead of a candidate. Long titles shrink to fit the frame.
 
 ### 6. Report
-When the render finishes: check with `ffprobe` that the duration matches `render.json`, then give Kant the paths of the video, `thumbnail.jpg` and `timestamps.txt`, and paste the timestamps. Do not upload unless Kant asks for it in that conversation.
+When the render finishes: check with `ffprobe` that the duration matches `render.json`, then give Kant the paths of the video, `thumbnail.jpg` and `timestamps.txt`, and paste the timestamps. Then upload (step 7) if the setting `youtube_auto_upload` is true or Kant asked for it in that conversation; otherwise do not upload.
 
-### 7. Upload - only when Kant asks
+### 7. Upload - when `youtube_auto_upload` is true, or when Kant asks
 Added 2026-12-27. Uploads go through the YouTube Data API to one channel only: the one in `~/.config/kbp-fancam/channel.json` (Kant's fancam channel). A sign-in to any other channel is discarded by the script. Never use another project's YouTube credentials.
 
 ```
@@ -111,7 +111,9 @@ $PY $S/youtube.py upload "<folder>" --dry-run     # show title, description, pri
 $PY $S/youtube.py upload "<folder>"               # run in the background; private by default
 ```
 
-It uploads the newest render with the timestamps file as the description (first line = title), sets `thumbnail.jpg`, category Music, not made for kids, and writes `_fancam/upload.json`. `--privacy unlisted|public` only when Kant says so. It refuses to upload the same render twice without `--again`. Give Kant the Studio link from the output.
+Check the setting with `$PY $S/fancam.py settings show` (`youtube_auto_upload`, `youtube_privacy`; changed with `/kbp-fancam-setting`). With auto upload on, upload without asking, but only after all of these: the render finished and its duration matches `render.json`, `thumbnail.jpg` has been built from Kant's pick, and nothing is waiting on Kant (a hand-changed cut he has not confirmed, a dry-run OK for a multi-song file, a `low` confidence file with `youtube_privacy` public). If one of those is open, hold the upload and say why.
+
+It uploads the newest render with the timestamps file as the description (first line = title), sets `thumbnail.jpg`, category Music, not made for kids, and writes `_fancam/upload.json`. Privacy comes from the `youtube_privacy` setting; pass `--privacy` only when Kant asks for something different for that one video. It refuses to upload the same render twice without `--again`. Give Kant the Studio link from the output.
 
 Sign-in: `~/.config/kbp-fancam/` holds `client_secret.json`, `token.json` and `channel.json` (never in the repo). The Google app is in Testing mode, so the sign-in expires every 7 days. When upload says the sign-in expired, run `$PY $S/youtube.py auth` in the background and ask Kant to approve in the browser; the `note` in `channel.json` says which entry to pick in Google's account list. Publishing the app (no weekly expiry) needs a home page and privacy policy URL, not set up.
 

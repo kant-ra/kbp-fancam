@@ -13,7 +13,7 @@ Subcommands
   upload <folder> [--privacy private|unlisted|public] [--dry-run] [--again]
       Upload the newest render in <folder>/_fancam/ with its timestamps as the description and
       thumbnail.jpg as the thumbnail. Title = first line of the timestamps file.
-      Default privacy is private. Writes <folder>/_fancam/upload.json; refuses a second upload of
+      Default privacy is the youtube_privacy setting (private unless changed). Writes <folder>/_fancam/upload.json; refuses a second upload of
       the same render unless --again.
 
 Credentials live outside the repo and are never copied by sync.sh.
@@ -35,6 +35,8 @@ SCOPES = ["https://www.googleapis.com/auth/youtube.upload",
           "https://www.googleapis.com/auth/youtube.readonly"]
 CATEGORY_MUSIC = "10"
 CHANNEL = os.path.join(CONF, "channel.json")   # {"channel_id": "UC...", "title": "...", "note": "..."}
+SETTINGS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "settings.json")
+PRIVACY = ("private", "unlisted", "public")
 CHUNK = 16 * 1024 * 1024
 
 
@@ -121,6 +123,15 @@ def cmd_whoami(a):
     print("%s (%s)" % (title, cid))
 
 
+def default_privacy():
+    """youtube_privacy from the skill settings (/kbp-fancam-setting); private when unset or invalid."""
+    try:
+        v = str(json.load(open(SETTINGS)).get("youtube_privacy", "private")).strip().lower()
+    except (OSError, ValueError):
+        return "private"
+    return v if v in PRIVACY else "private"
+
+
 def newest_render(fc):
     files = glob.glob(os.path.join(fc, "render*.json"))
     if not files:
@@ -135,6 +146,8 @@ def cmd_upload(a):
     from googleapiclient.errors import HttpError
     folder = os.path.abspath(a.folder)
     fc = os.path.join(folder, "_fancam")
+    if not a.privacy:
+        a.privacy = default_privacy()
     rpath, r = newest_render(fc)
     video, ts = r["output"], r["timestamps"]
     thumb = os.path.join(fc, "thumbnail.jpg")
@@ -223,7 +236,8 @@ def main():
     sub.add_parser("whoami").set_defaults(fn=cmd_whoami)
     u = sub.add_parser("upload")
     u.add_argument("folder")
-    u.add_argument("--privacy", choices=["private", "unlisted", "public"], default="private")
+    u.add_argument("--privacy", choices=list(PRIVACY),
+                   help="default: the youtube_privacy setting (private unless changed)")
     u.add_argument("--dry-run", action="store_true")
     u.add_argument("--again", action="store_true")
     u.set_defaults(fn=cmd_upload)

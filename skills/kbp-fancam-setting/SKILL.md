@@ -30,11 +30,14 @@ Stored in `/Users/kantra/.claude/skills/kbp-fancam/settings.json` (absent = all 
 | stabilize_percent | 15 | 0-100 smoothness; 0 = off (fastest). 15 keeps pans and removes shake; 40+ zooms in heavily (10-17%) |
 | fade_in_at_start | true | true, false |
 | fade_out_at_end | true | true, false |
+| youtube_auto_upload | false | true = `/kbp-fancam` uploads the finished video to YouTube without being asked; false = only when Kant asks |
+| youtube_privacy | private | private, unlisted, public: how an upload is published |
 
 ## Steps
 1. No arguments: run `settings show`, print the table of current values, and ask what to change.
 2. With arguments (for example "bitrate 30", "tail 5 seconds", "transition 0.5"): map them to keys, run `settings set`, then show the result. If a request does not map to one key unambiguously, ask.
 3. `reset` only when Kant asks for defaults.
+4. YouTube settings: "auto upload on/off" maps to `youtube_auto_upload`; "upload as public / unlisted / private" maps to `youtube_privacy`. When Kant sets `youtube_privacy=public`, say once that a video then goes live to subscribers with no check in between (a wrong cut or wrong song title included), and that private or unlisted keeps a look in Studio first. Then set it as asked. The sign-in itself (Google account, channel) is not a setting: it lives in `~/.config/kbp-fancam/` and is changed with `youtube.py auth` (see `/kbp-fancam` step 7).
 
 Settings apply to the next render. A folder already rendered needs `/kbp-fancam` run again to pick them up; its `cuts.json` is reused, so no re-detect.
 
